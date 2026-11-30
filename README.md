@@ -1,8 +1,37 @@
 # swornmail-go
 
-Go reference implementation of the [SwornMail
-protocol](https://github.com/swornmail/spec): cryptographic IPv6 prefix
-attestation for email senders.
+Go reference implementation of [SwornMail](https://github.com/swornmail/spec): a sender attests that an
+IPv6 address belongs to a prefix under one accountable domain, and a receiver can verify it.
+
+[![CI](https://github.com/swornmail/swornmail-go/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/swornmail/swornmail-go/actions/workflows/ci.yml) [![Go Reference](https://pkg.go.dev/badge/github.com/swornmail/swornmail-go.svg)](https://pkg.go.dev/github.com/swornmail/swornmail-go) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
+**Status:** experimental. The `-01` wire format is frozen; the Internet-Draft is not yet
+submitted to the IETF and is not a standard. There are no public deployments.
+
+[Internet-Draft](https://github.com/swornmail/spec/blob/main/draft-kafedzhy-swornmail-01.md) · [test vectors](https://github.com/swornmail/spec/blob/main/test-vectors/v1.json) · [threat model](https://github.com/swornmail/spec/blob/main/threat-model.md) · [docs](https://swornmail.dev) · [changelog](CHANGELOG.md)
+
+```go
+// Both DNS records are already fetched; Verify does no I/O.
+key, err := sworn.ParseRecord(keyTXT)
+if err != nil { return err }
+policy, err := sworn.ParsePolicyRecord(policyTXT)
+if err != nil { return err }
+result, err := sworn.Verify(token, key.PublicKey, policy, source, time.Now())
+switch {
+case errors.Is(err, sworn.ErrTestingMode): // t=y, never a pass
+	fmt.Println("sworn=none policy.testing=y policy.wouldbe=pass")
+case err != nil: // attribute nothing to anyone
+	fmt.Println("sworn=" + sworn.AuthResult(err))
+default:
+	fmt.Println("sworn=pass", result.Operator, result.ObservedUnit)
+}
+```
+
+Live DNS needs the staged order in [Library use](#library-use): the policy is checked before the key is fetched.
+
+A receiver that reaches IPv4 clients through NAT64 or SIIT must not use `Verify`. It needs the staged flow, starting
+with `sworn.PrepareVerificationWith` and its translation prefix in `VerifyOptions.IneligiblePrefixes`. Otherwise every
+translated client appears inside one prefix and can read as a pass.
 
 ## Implemented
 
@@ -44,11 +73,6 @@ provider aggregate, so reputation attaches to the *observed unit* — the source
 `/64`, computed from the connection rather than from anything the claimant
 wrote — unless the receiver has independent evidence of a wider control
 boundary. It is reported as `policy.observed` in Authentication-Results.
-
-## Planned
-
-rspamd module (first receiver-side integration). Further items in the issues
-and `spec` #2.
 
 ## Deploy SwornMail in 5 minutes
 
@@ -192,7 +216,10 @@ smtpd_milters = { inet:127.0.0.1:10025, default_action=accept }
   fields claiming your id being removed. A downstream filter that trusts that
   id will see whatever the sender wrote until the milter is back.
 
-For library integrations, the safe live-DNS order is:
+### Library use
+
+For library integrations, the safe live-DNS order is below. Behind NAT64 or SIIT, start with
+`PrepareVerificationWith` and list the translation prefix in `VerifyOptions.IneligiblePrefixes`.
 
 ```go
 pending, err := sworn.PrepareVerification(token, source, now) // no DNS
@@ -232,13 +259,6 @@ which does not apply DNS policy and must never be reported as a protocol pass.
 
 Requires Go 1.24+. The `-01` wire format is frozen (v1 vectors); pin exact
 versions until v1.0.
-
-Record *acceptance* was tightened within `-01`: a policy `u=` coarser than
-any prefix in the same record, a `rua=` outside a conservative ASCII
-`mailto:<dot-atom>@<domain>`, and any octet outside printable US-ASCII in a
-record are now malformed. Token bytes are unchanged and every pre-existing
-vector still passes byte-identically. `sworn genrecord` never emitted any of
-those shapes; an operator who hand-wrote one must fix the record.
 
 A token longer than `sworn.MaxTokenSize` (3072 octets) is malformed and is
 rejected before any CBOR decoding. The longest SWORN command line carries at
