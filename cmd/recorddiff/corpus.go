@@ -75,7 +75,7 @@ func generate() ([]policyCase, map[string]string) {
 	// The rua grammar and the control-character rule, both tightened when
 	// Mode-2 authorization landed. A report destination is where a receiver
 	// sends mail, so a parser differential here is a differential in who gets
-	// mailed — the reason these are compared rather than trusted per side.
+	// mailed. That is the reason these are compared rather than trusted per side.
 	for name, record := range map[string]string{
 		"rua-plain":            "v=SWORN1; p=2001:db8:f00::/48; rua=mailto:a@b.example",
 		"rua-dot-atom":         "v=SWORN1; p=2001:db8:f00::/48; rua=mailto:a.b+tag@b.example",

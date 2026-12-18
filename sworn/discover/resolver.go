@@ -1,8 +1,8 @@
 // Package discover implements SwornMail Mode-1 (DNS-only) attestation
 // discovery, per draft-kafedzhy-swornmail-01 §Mode 1. Given a connecting
-// source address it finds the accountable operator domain — via the
+// source address it finds the accountable operator domain, via the
 // reverse-tree pointer where present, otherwise via forward-confirmed PTR
-// candidates — bounded by a total DNS-query budget. No per-connection
+// candidates, bounded by a total DNS-query budget. No per-connection
 // cryptography; the result is a prefix-to-operator binding weaker than a
 // Mode-2 token.
 package discover
@@ -42,7 +42,7 @@ const hexDigits = "0123456789abcdef"
 // ReverseName returns the reverse-tree query name for the enclosing prefix of
 // length prefixLen, or ok=false when the address or length is one discovery
 // never queries. Exported so record generators emit a pointer at a name
-// discovery actually asks for — step 1 queries only the enclosing /64 and /48.
+// discovery actually asks for: step 1 queries only the enclosing /64 and /48.
 func ReverseName(a netip.Addr, prefixLen int) (string, bool) {
 	return reverseNibbleName(a, prefixLen)
 }

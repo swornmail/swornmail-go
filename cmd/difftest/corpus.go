@@ -397,7 +397,7 @@ func generate(fuzzN int) []caseT {
 }
 
 // buildIndefMap encodes the entries as an indefinite-length CBOR map
-// (0xbf ... 0xff) — well-formed but non-deterministic; verifiers are lenient.
+// (0xbf ... 0xff): well-formed but non-deterministic; verifiers are lenient.
 func buildIndefMap(entries ...kv) []byte {
 	out := []byte{0xbf}
 	for _, e := range entries {

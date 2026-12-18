@@ -13,8 +13,8 @@ import (
 	"strings"
 )
 
-// Signing keys are stored as PKCS#8 PEM — the form openssl and every
-// mainstream key tool already reads — so an operator can inspect, back up,
+// Signing keys are stored as PKCS#8 PEM, the form openssl and every
+// mainstream key tool already reads, so an operator can inspect, back up,
 // or move a SwornMail key without this CLI.
 const (
 	pemTypePrivate = "PRIVATE KEY"

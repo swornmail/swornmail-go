@@ -131,7 +131,7 @@ func absolute(qname string) string {
 }
 
 // leadingPositional pulls a leading non-flag argument (the token or domain)
-// off the front so the remaining flags parse regardless of order — Go's flag
+// off the front so the remaining flags parse regardless of order; Go's flag
 // package otherwise stops at the first positional.
 func leadingPositional(args []string) (string, []string) {
 	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {

@@ -649,7 +649,7 @@ func TestPolicyRecordRejects(t *testing.T) {
 	}
 }
 
-// A leading empty segment is not itself an error — v= is still the first tag.
+// A leading empty segment is not itself an error; v= is still the first tag.
 func TestPolicyRecordAllowsLeadingSemicolon(t *testing.T) {
 	rec, err := ParsePolicyRecord(";v=SWORN1; p=2001:db8:f00::/48")
 	if err != nil {
@@ -702,7 +702,7 @@ func TestRecordRejects(t *testing.T) {
 // one token, two operator domains.
 //
 // Presenting both `1` and `simple(1)` is caught by the decoder's duplicate-key
-// check, in either order, so the collision is not the hole — the lone simple
+// check, in either order, so the collision is not the hole; the lone simple
 // value supplying a required field is. Payload keys must be integers, per the
 // payload CDDL, and nothing else.
 func TestPayloadRejectsNonIntegerMapKeys(t *testing.T) {
@@ -746,7 +746,7 @@ func TestPayloadRejectsNonIntegerMapKeys(t *testing.T) {
 }
 
 // The payload CDDL says `* int => any`, and CDDL `int` covers negatives. A
-// negative key is a legal unknown key and must be ignored, not rejected —
+// negative key is a legal unknown key and must be ignored, not rejected:
 // rejecting it would make this implementation stricter than the draft and
 // disagree with the Rust verifier on a token both should accept.
 func TestPayloadIgnoresNegativeIntegerKeys(t *testing.T) {
