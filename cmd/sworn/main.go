@@ -49,7 +49,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprint(os.Stderr, `sworn — SwornMail protocol CLI
+	fmt.Fprint(os.Stderr, `sworn: the SwornMail protocol CLI
 
 sender (set up a domain):
   sworn keygen [--selector <sel>] [--out <dir>] [--force]
@@ -63,7 +63,7 @@ sender (set up a domain):
       unless --testing=false.
   sworn sign --key <file> --selector <sel> --domain <d> --prefix <p>
              [--unit N] [--role mta|esp-tenant|forwarder] [--lifetime 1h]
-      Sign a Mode-2 token — for proving a key works, and for demos.
+      Sign a Mode-2 token, to prove a key works or for a demo.
 
 receiver (check a sender):
   sworn verify <token-b64url> --ip <addr> [--key <b64>] [--policy <txt>] [--json]

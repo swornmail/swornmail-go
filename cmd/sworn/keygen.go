@@ -38,7 +38,7 @@ func cmdKeygen(args []string) int {
 	}
 
 	fmt.Printf("selector    %s\n", *selector)
-	fmt.Printf("private key %s (mode %#o — keep it secret, back it up)\n", path, keyFilePerm)
+	fmt.Printf("private key %s (mode %#o; keep it secret and back it up)\n", path, keyFilePerm)
 	fmt.Printf("public key  %s\n", encodePublicKey(pub))
 	fmt.Printf("\nnext:\n  sworn genrecord --domain <your.domain> --selector %s --key %s --prefix <your IPv6 prefix>\n",
 		*selector, path)
