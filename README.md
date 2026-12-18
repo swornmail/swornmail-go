@@ -36,7 +36,7 @@ translated client appears inside one prefix and can read as a pass.
 ## Implemented
 
 - **Mode-2 connection tokens** (`sworn`): tagged COSE_Sign1 (Ed25519) over
-  deterministic CBOR — sign and verify per `draft-kafedzhy-swornmail-01`,
+  deterministic CBOR: sign and verify per `draft-kafedzhy-swornmail-01`,
   with protected `kid`/content-type binding, canonical/range-bounded
   prefixes, source-eligibility rules, fixed 300s skew, and operator-domain
   validation. `PrepareVerification` completes every local check before DNS;
@@ -44,19 +44,19 @@ translated client appears inside one prefix and can read as a pass.
   before a receiver fetches the key.
 - **`_sworn` records** (`sworn`): key records (`ParseRecord`) and policy
   records (`ParsePolicyRecord`), with duplicate-tag rejection.
-- **Mode-1 discovery** (`sworn/discover`): DNS-only discovery — reverse-tree
-  pointer then forward-confirmed PTR candidates, bounded by a 10-query
+- **Mode-1 discovery** (`sworn/discover`): DNS-only discovery through the
+  reverse-tree pointer, then forward-confirmed PTR candidates, bounded by a 10-query
   budget, with an injectable resolver for tests.
-- **CLI** (`cmd/sworn`): sender side — `keygen` a signing key, `genrecord` the
+- **CLI** (`cmd/sworn`): sender side: `keygen` a signing key, `genrecord` the
   DNS records (validating every `-01` constraint and round-tripping the output
-  through the protocol's own parsers), `sign` a Mode-2 token; receiver side —
+  through the protocol's own parsers), `sign` a Mode-2 token; receiver side:
   `verify` a token, `record` lint a domain, `discover` a source address.
 - **Postfix milter** (`cmd/sworn-milter`): runs Mode-1 discovery per
   connection and stamps `Authentication-Results: sworn=…`, stripping inbound
-  results at the trust boundary. Honors `t=y` — a testing operator is
+  results at the trust boundary. Honors `t=y`: a testing operator is
   reported `sworn=none policy.testing=y policy.wouldbe=pass`, never `pass`,
-  so no reputation is staked on a deployment that has not opted in. Strictly
-  fail-open — never rejects mail. (Uses `github.com/emersion/go-milter`.)
+  so no reputation is staked on a deployment that has not opted in. It is
+  fail-open and never rejects mail. (Uses `github.com/emersion/go-milter`.)
 - **Record differential** (`cmd/recorddiff`): drives an external implementation
   through an adversarial corpus of record, prefix, and eligibility cases and
   fails on any disagreement with this one. The rspamd module is checked
@@ -69,12 +69,12 @@ translated client appears inside one prefix and can read as a pass.
 A complete Ed25519 token is 174 bytes. Verification is stateless. Replay is
 limited to the signed prefix and remains attributable to its operator. A broad
 signed claim alone is not proof that a shared-hosting tenant controls the
-provider aggregate, so reputation attaches to the *observed unit* — the source
+provider aggregate, so reputation attaches to the *observed unit* (the source
 `/64`, computed from the connection rather than from anything the claimant
-wrote — unless the receiver has independent evidence of a wider control
+wrote) unless the receiver has independent evidence of a wider control
 boundary. It is reported as `policy.observed` in Authentication-Results.
 
-## Deploy SwornMail in 5 minutes
+## Deploy SwornMail
 
 You need a domain, the IPv6 prefix your mail leaves from, and the ability to
 add two TXT records.
@@ -82,7 +82,7 @@ add two TXT records.
 ```
 go build -o bin/sworn ./cmd/sworn
 
-# 1. Generate a signing key. Writes 2026a.key (mode 0600) — back it up.
+# 1. Generate a signing key. Writes 2026a.key (mode 0600). Back it up.
 ./bin/sworn keygen
 
 # 2. Generate the records for your domain and prefix.
@@ -98,9 +98,9 @@ go build -o bin/sworn ./cmd/sworn
 
 `wouldbe=pass` is success: your records are correct and discovery found you.
 
-Step 2 defaults to `t=y`, testing mode, so receivers verify exactly as they
+Step 2 defaults to `t=y`, testing mode, so receivers verify as they
 otherwise would but report `sworn=none policy.testing=y policy.wouldbe=pass`
-and stake no reputation on you — neither credit nor blame. Watch your traffic,
+and stake no reputation on you, neither credit nor blame. Watch your traffic,
 then re-run `genrecord` with `--testing=false` and republish when you are
 ready to be accountable for the prefix; discovery then reports `sworn=pass`.
 
@@ -169,7 +169,7 @@ smtpd_milters = { inet:127.0.0.1:10025, default_action=accept }
 - **TCP on loopback works the same everywhere.** A `unix:` socket works too,
   but a chrooted smtpd reads an absolute socket path inside the queue
   directory, so `unix:/var/spool/postfix/sworn.sock` would point at the wrong
-  place, and with `default_action=accept` Postfix would just log a warning and
+  place, and with `default_action=accept` Postfix would log a warning and
   skip the milter. At startup the milter removes a socket left at that path
   by an instance that is no longer running, and nothing else: if the path
   holds a file that is not a socket, or a socket something still answers on,
@@ -205,8 +205,7 @@ smtpd_milters = { inet:127.0.0.1:10025, default_action=accept }
   outcome is stamped on every message that connection carries, for up to
   five minutes; a connection held open longer is looked up again, so a
   withdrawn attestation is stamped for at most five minutes more. A
-  `temperror` is never kept: the next message tries again, so a DNS failure
-  never outlasts itself.
+  `temperror` is never kept: the next message tries again.
 - **DNS goes through Go's own resolver**, querying the nameservers in
   `/etc/resolv.conf` directly, not through the system's `getaddrinfo`.
   Telling "no such record" (`none`) from a failed lookup (`temperror`) then
@@ -241,7 +240,7 @@ default:
 ```
 
 `result.Unit` is the aggregation the operator *asked for*. `result.ObservedUnit`
-is the source `/64` this connection actually corroborated, and is the reputation
+is the source `/64` this connection corroborated, and is the reputation
 key unless you hold independent evidence that the operator controls the whole
 attested prefix. They are equal at the default `u=64`.
 

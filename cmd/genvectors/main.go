@@ -5,7 +5,7 @@
 // Expectations are authored from the DRAFT, not derived from the reference
 // implementation. Generation self-checks every case against
 // sworn.VerifySignatureOnly and
-// FAILS if the implementation disagrees with the authored expectation — so a
+// FAILS if the implementation disagrees with the authored expectation, so a
 // verifier that is more lenient than the spec makes generation fail rather
 // than silently shrinking the suite. Cases whose reason-code the draft leaves
 // unordered carry `expect_any` (a set), not a single `expect`.
@@ -706,7 +706,7 @@ func main() {
 			token:  signWith(append([]byte{0xd9, 0xd9, 0xf7}, buildMap(goodEntries()...)...), goodProt(), nil),
 			source: "2001:db8:f00:1234::a:1", now: t0 + 1800, expect: "malformed"},
 		// §token CDDL `* int => any`: a key is an integer. A tagged integer
-		// and a bignum are not `int`, so neither can stand in for key 1 —
+		// and a bignum are not `int`, so neither can stand in for key 1,
 		// while every CBOR integer is, however wide, and is ignored when it
 		// names no defined key.
 		{name: "operator_key_self_described", section: "token",

@@ -86,7 +86,7 @@ func TestIneligiblePrefixFlag(t *testing.T) {
 }
 
 // An operator publishing t=y has not accepted accountability, so the stamped
-// result must be none — never pass — with the would-be result attached.
+// result must be none (never pass), with the would-be result attached.
 func TestEvaluateTestingModeIsNotPass(t *testing.T) {
 	m := milterWith(map[string][]string{
 		rev64:                                 {"v=SWORN1; d=mailer.example.com"},

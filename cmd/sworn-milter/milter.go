@@ -14,7 +14,7 @@ import (
 
 // swornMilter runs Mode-1 discovery once for each connection and stamps an
 // Authentication-Results `sworn=` result. It is strictly fail-open: any error
-// yields a `none`/`temperror` result and the message is always accepted —
+// yields a `none`/`temperror` result and the message is always accepted:
 // SwornMail never rejects mail by itself.
 type swornMilter struct {
 	milter.NoOpMilter

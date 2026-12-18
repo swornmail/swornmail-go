@@ -2,7 +2,7 @@ package sworn
 
 import "errors"
 
-// Reason maps a verification error to its draft-01 reason token — an advisory
+// Reason maps a verification error to its draft-01 reason token, an advisory
 // diagnostic, not a canonical ordering. A nil error is "pass". This is the
 // single source of the reason vocabulary shared by the CLI and the test-vector
 // generator.
@@ -60,7 +60,7 @@ func AuthResult(err error) string {
 		return "pass"
 	case errors.Is(err, ErrTestingMode):
 		// A testing operator has not accepted accountability, so a complete
-		// cryptographic success is still reported as none — never pass.
+		// cryptographic success is still reported as none, never pass.
 		return "none"
 	case errors.Is(err, ErrBadSignature),
 		errors.Is(err, ErrOffPrefix),

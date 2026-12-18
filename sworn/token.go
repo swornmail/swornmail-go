@@ -25,7 +25,7 @@ const (
 	MaxUnitPrefixLen     = 64 // -01: unit finer than /64 cannot aggregate under SLAAC
 	// ObservedUnitLen is the fallback reputation boundary: the connecting
 	// source's /64. It is written as its own constant rather than derived
-	// from the declared unit on purpose — a claimant-declared unit MUST NOT
+	// from the declared unit on purpose: a claimant-declared unit MUST NOT
 	// be able to widen it, so a future change to the unit range cannot
 	// silently move this boundary.
 	ObservedUnitLen  = 64
@@ -125,7 +125,7 @@ var (
 	// ErrTestingMode is returned WITH a populated Result when every check
 	// passed but the authorizing policy carries t=y. It is an error rather
 	// than a nil-error flag because the failure mode it prevents is a caller
-	// writing `if err == nil { report pass }` — a testing operator has not
+	// writing `if err == nil { report pass }`. A testing operator has not
 	// accepted accountability and must never be reported as passing, for
 	// credit or blame. Callers wanting policy.wouldbe=pass check for it
 	// explicitly and read the returned Result.
@@ -148,7 +148,7 @@ type Result struct {
 	Operator string
 	// Unit is the aggregation the operator ASKED for: the source address
 	// masked to the payload's unit length. It is a claim, not evidence, and
-	// on its own it is not a safe reputation key — see ObservedUnit.
+	// on its own it is not a safe reputation key; see ObservedUnit.
 	Unit netip.Prefix
 	// ObservedUnit is the reputation key: the source address masked to
 	// ObservedUnitLen. Receivers key reputation on (Operator, ObservedUnit)
@@ -158,7 +158,7 @@ type Result struct {
 	// exclusive control of it, so a shared-hosting tenant that declares its
 	// provider's aggregate cannot widen the boundary reputation attaches to.
 	ObservedUnit netip.Prefix
-	// Prefix is the signed accountable boundary — the space the operator
+	// Prefix is the signed accountable boundary: the space the operator
 	// claims. Rolling abuse up to it requires independent control evidence;
 	// a signed broad claim is never that evidence.
 	Prefix netip.Prefix
@@ -574,8 +574,8 @@ func decodePayload(b []byte) (Payload, error) {
 // Sign produces a Mode-2 token: tagged COSE_Sign1(EdDSA) over the CBOR
 // payload, with the selector in the protected kid header and the protocol
 // content-type binding (I-D -01 wire format). Ed25519 signing is
-// deterministic (RFC 8032), so tokens are reproducible for fixed inputs —
-// required for the published test vectors. It emits the polymorphic EdDSA
+// deterministic (RFC 8032), so tokens are reproducible for fixed inputs,
+// as the published test vectors require. It emits the polymorphic EdDSA
 // identifier (-8), not the fully-specified -19, because verifiers released
 // before -19 was accepted reject it.
 func Sign(p Payload, selector string, priv ed25519.PrivateKey) ([]byte, error) {

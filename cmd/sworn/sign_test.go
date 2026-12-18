@@ -160,7 +160,7 @@ func answer[T any](m map[string][]T, key string) ([]T, error) {
 }
 
 // The deploy flow the outreach ask describes: generate records, publish them,
-// and Mode-1 discovery finds the operator — with or without a reverse-zone
+// and Mode-1 discovery finds the operator, with or without a reverse-zone
 // pointer.
 func TestGeneratedRecordsSatisfyDiscovery(t *testing.T) {
 	pub := testKey(t)

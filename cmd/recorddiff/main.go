@@ -213,7 +213,7 @@ func evalEligibility(source string) string {
 
 func writeReport(path, summary string, divergences []string) error {
 	var b strings.Builder
-	b.WriteString("# Record and prefix differential — Go vs external arm\n\n")
+	b.WriteString("# Record and prefix differential: Go vs external arm\n\n")
 	b.WriteString(summary + "\n\n")
 	if len(divergences) == 0 {
 		b.WriteString("No divergences: every case produced an identical verdict.\n")

@@ -6,8 +6,8 @@
 // a pass; the draft calls reason-code order advisory, so a differing reason
 // among rejections is tallied, not failed.
 //
-// Cases carrying a policy record exercise the complete path — local checks,
-// policy authorization, then the signature — so the authorization contract is
+// Cases carrying a policy record exercise the complete path (local checks,
+// policy authorization, then the signature), so the authorization contract is
 // differentially tested rather than only unit-tested on each side. Cases
 // without one exercise the signature-only primitive the frozen token vectors
 // use.
@@ -361,7 +361,7 @@ func summarize(names []string) string {
 
 func writeReport(path, summary string, cases []caseT, divergences, advisory []string, reasonExact int) error {
 	var b strings.Builder
-	b.WriteString("# Gate B — Go/Rust differential report\n\n")
+	b.WriteString("# Gate B: Go/Rust differential report\n\n")
 	b.WriteString("Mechanical differential: every case verified by both `swornmail-go` and the independent Rust verifier. Cases carrying a policy record run the complete path (local checks, policy authorization, signature); the rest run the signature-only primitive the frozen token vectors use. A disagreement on the Authentication-Results value, or on operator/unit/observed-unit, is a finding. Reason-string differences among rejections are advisory (draft leaves reason-code order unspecified) and are tallied, not failed.\n\n")
 	fmt.Fprintf(&b, "**Result:** %s\n\n", summary)
 	if len(divergences) == 0 {
@@ -375,7 +375,7 @@ func writeReport(path, summary string, cases []caseT, divergences, advisory []st
 	}
 	if len(advisory) > 0 {
 		b.WriteString("## Advisory reason differences (both reject; not findings)\n\n")
-		b.WriteString("The draft calls reason-code order advisory; these cases reject in both implementations but report a different reason token — exactly the ambiguity `expect_any` encodes in the vectors.\n\n")
+		b.WriteString("The draft calls reason-code order advisory; these cases reject in both implementations but report a different reason token, exactly the ambiguity `expect_any` encodes in the vectors.\n\n")
 		for _, a := range advisory {
 			fmt.Fprintf(&b, "- `%s`\n", a)
 		}

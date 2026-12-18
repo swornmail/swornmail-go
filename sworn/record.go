@@ -74,7 +74,7 @@ var (
 func splitTags(txt string) ([][2]string, error) {
 	// A SwornMail record is printable ASCII by construction: domains are LDH,
 	// prefixes and units are digits and punctuation, rua is a dot-atom. So the
-	// rule is the simplest one three implementations can agree on exactly —
+	// rule is the simplest one three implementations can agree on exactly:
 	// reject every byte outside 0x20..0x7E, plus HTAB.
 	//
 	// This is not pedantry. "Whitespace" is where parsers silently disagree:
@@ -87,7 +87,7 @@ func splitTags(txt string) ([][2]string, error) {
 	//
 	// HTAB is admitted because a hand-edited zone file legitimately contains
 	// one between tags, and all three implementations already strip it there
-	// and reject it inside a value — so it is a byte operators use and nothing
+	// and reject it inside a value, so it is a byte operators use and nothing
 	// disagrees about. Every other control is not.
 	for i := 0; i < len(txt); i++ {
 		if c := txt[i]; c != '\t' && (c < 0x20 || c > 0x7e) {
@@ -286,7 +286,7 @@ func ParsePolicyRecord(txt string) (PolicyRecord, error) {
 			// Only the mailto: scheme is defined. rua names a destination
 			// receivers send aggregate reports to, so anything else is
 			// rejected here rather than left for a report sender to
-			// interpret — a parser that accepts an arbitrary URI hands its
+			// interpret: a parser that accepts an arbitrary URI hands its
 			// consumers an attacker-chosen target.
 			if !validRUAMailto(v) {
 				return PolicyRecord{}, ErrRecordRUA

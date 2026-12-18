@@ -99,7 +99,7 @@ func TestReverseTreeHit(t *testing.T) {
 }
 
 // Where several enumerated prefixes cover the source, the reported prefix is
-// the longest match — the same precedence receivers apply.
+// the longest match, the same precedence receivers apply.
 func TestLongestMatchingPrefixIsReported(t *testing.T) {
 	f := &fakeResolver{
 		txt: map[string][]string{
@@ -119,7 +119,7 @@ func TestLongestMatchingPrefixIsReported(t *testing.T) {
 }
 
 // t=y must survive discovery so the caller can report it; the walk itself is
-// unaffected — a testing operator still confirms.
+// unaffected: a testing operator still confirms.
 func TestTestingFlagPropagates(t *testing.T) {
 	for name, tc := range map[string]struct {
 		policy string

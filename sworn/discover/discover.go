@@ -13,7 +13,7 @@ import (
 // Result of a successful Mode-1 discovery.
 type Result struct {
 	Operator string       // confirmed accountable operator domain
-	Unit     netip.Prefix // source masked to the operator's declared unit — a claim
+	Unit     netip.Prefix // source masked to the operator's declared unit; a claim
 	Mode     string       // always "dns" for Mode 1
 	// ObservedUnit is the reputation key: the source masked to
 	// sworn.ObservedUnitLen. Enumerating a prefix is a self-assertion, so a
@@ -21,14 +21,14 @@ type Result struct {
 	// exclusively control MUST NOT widen where reputation lands. Receivers
 	// key on (Operator, ObservedUnit) absent independent control evidence.
 	ObservedUnit netip.Prefix
-	// Prefix is the enumerated prefix that matched — what the operator
+	// Prefix is the enumerated prefix that matched: what the operator
 	// actually staked, as distinct from the unit they ask receivers to
 	// aggregate at. Consumers that record accountability rather than just
 	// key on it need the attested prefix itself.
 	Prefix netip.Prefix
 	// Testing reports the operator's t=y flag. Discovery itself is
 	// unaffected; reporting is not. Callers MUST NOT stake reputation on a
-	// testing operator, for credit or blame — see AuthResults.
+	// testing operator, for credit or blame; see AuthResults.
 	Testing bool
 }
 
