@@ -20,13 +20,13 @@ const txtStringMax = 255
 func printRecordSet(w io.Writer, rs recordSet) {
 	fmt.Fprintf(w, "Publish these records for %s.\n\n", rs.Domain)
 
-	fmt.Fprintln(w, "1. key record — the signing key receivers fetch")
+	fmt.Fprintln(w, "1. key record: the signing key receivers fetch")
 	printRecord(w, rs.Key, rs.Domain)
-	fmt.Fprintln(w, "2. policy record — the prefixes you stand behind")
+	fmt.Fprintln(w, "2. policy record: the prefixes you stand behind")
 	printRecord(w, rs.Policy, rs.Domain)
 
 	if len(rs.Pointers) > 0 {
-		fmt.Fprintln(w, "3. reverse-tree pointer (optional) — publish in your reverse zone if you")
+		fmt.Fprintln(w, "3. reverse-tree pointer (optional): publish in your reverse zone if you")
 		fmt.Fprintln(w, "   control it; otherwise discovery uses your MTA's forward-confirmed PTR")
 		for _, p := range rs.Pointers {
 			fmt.Fprintf(w, "     %s\n", zoneLine(p))
